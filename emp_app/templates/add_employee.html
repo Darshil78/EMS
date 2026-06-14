@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Employee</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #eef2ff;
+            color: #111827;
+        }
+        .page {
+            min-height: 100vh;
+            padding: 32px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .card {
+            width: min(820px, 100%);
+            max-width: 820px;
+            background: #ffffff;
+            border-radius: 28px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 24px 80px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 36px 32px 24px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(99, 102, 241, 0.06));
+        }
+        .card-header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 2.6rem);
+            color: #111827;
+        }
+        .card-header p {
+            margin: 12px 0 0;
+            color: #475569;
+            line-height: 1.75;
+        }
+        .card-body {
+            padding: 28px 32px 36px;
+        }
+        .message {
+            margin-bottom: 24px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            font-weight: 600;
+        }
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #a7f3d0;
+        }
+        .message.error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        input,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            background: #fafafa;
+            font-size: 0.95rem;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        input:focus,
+        select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+        .error-field input,
+        .error-field select {
+            border-color: #ef4444;
+            animation: blink-red 0.8s ease 0s 2;
+        }
+        .error-text {
+            color: #b91c1c;
+            font-size: 0.88rem;
+            margin-top: -4px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .submit-row {
+            margin-top: 18px;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 16px 18px;
+            border: none;
+            border-radius: 16px;
+            background: #2563eb;
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 40px rgba(37, 99, 235, 0.25);
+        }
+        @keyframes blink-red {
+            0%, 100% { border-color: #ef4444; }
+            50% { border-color: #fca5a5; }
+        }
+        @media (max-width: 760px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .card {
+                border-radius: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="card">
+            <header class="card-header">
+                <h1>Add Employee</h1>
+                <p>Fill every field below. If any required field is blank, it will be highlighted and a message will appear.</p>
+            </header>
+            <div class="card-body">
+                {% if message %}
+                    <div class="message {{ message_type }}">{{ message }}</div>
+                {% endif %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="field {% if errors.first_name %}error-field{% endif %}">
+                            <label for="first_name">First Name</label>
+                            <input id="first_name" name="first_name" type="text" value="{{ form_data.first_name|default:'' }}" required>
+                            {% if errors.first_name %}<span class="error-text">{{ errors.first_name }}</span>{% endif %}
+                        </div>
+                        <div class="field {% if errors.last_name %}error-field{% endif %}">
+                            <label for="last_name">Last Name</label>
+                            <input id="last_name" name="last_name" type="text" value="{{ form_data.last_name|default:'' }}" required>
+                            {% if errors.last_name %}<span class="error-text">{{ errors.last_name }}</span>{% endif %}
+                        </div>
+                        <div class="field {% if errors.department %}error-field{% endif %}">
+                            <label for="department">Department</label>
+                            <select id="department" name="department" required>
+                                <option value="">Select a department</option>
+                                {% for dept in departments %}
+                                    <option value="{{ dept.id }}" {% if form_data.department_id == dept.id|stringformat:'s' %}selected{% endif %}>{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if errors.department %}<span class="error-text">{{ errors.department }}</span>{% endif %}
+                        </div>
+                        <div class="field {% if errors.role %}error-field{% endif %}">
+                            <label for="role">Role</label>
+                            <select id="role" name="role" required>
+                                <option value="">Select a role</option>
+                                {% for role in roles %}
+                                    <option value="{{ role.id }}" {% if form_data.role_id == role.id|stringformat:'s' %}selected{% endif %}>{{ role.name }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if errors.role %}<span class="error-text">{{ errors.role }}</span>{% endif %}
+                        </div>
+                        <div class="field {% if errors.salary %}error-field{% endif %}">
+                            <label for="salary">Salary</label>
+                            <input id="salary" name="salary" type="text" value="{{ form_data.salary|default:'' }}" required>
+                            {% if errors.salary %}<span class="error-text">{{ errors.salary }}</span>{% endif %}
+                        </div>
+                        <div class="field {% if errors.bonus %}error-field{% endif %}">
+                            <label for="bonus">Bonus</label>
+                            <input id="bonus" name="bonus" type="text" value="{{ form_data.bonus|default:'' }}" required>
+                            {% if errors.bonus %}<span class="error-text">{{ errors.bonus }}</span>{% endif %}
+                        </div>
+                        <div class="field full-width {% if errors.phone %}error-field{% endif %}">
+                            <label for="phone">Phone</label>
+                            <input id="phone" name="phone" type="text" value="{{ form_data.phone|default:'' }}" required>
+                            {% if errors.phone %}<span class="error-text">{{ errors.phone }}</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="submit-row">
+                        <button type="submit" class="submit-btn">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

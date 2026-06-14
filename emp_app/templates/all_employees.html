@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Employees</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f4f7ff;
+            color: #111827;
+        }
+        .page {
+            min-height: 100vh;
+            padding: 40px 24px;
+        }
+        .card {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 24px 80px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+        .card-header {
+            padding: 32px 36px;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(59, 130, 246, 0.08));
+        }
+        .card-header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 2.5vw, 2.75rem);
+            color: #1f2937;
+        }
+        .card-header p {
+            margin: 14px 0 0;
+            color: #4b5563;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            padding: 28px 36px 36px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+        thead {
+            background: #f8fafc;
+        }
+        th,
+        td {
+            text-align: left;
+            padding: 18px 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            color: #374151;
+            font-size: 0.95rem;
+            letter-spacing: 0.02em;
+        }
+        td {
+            color: #1f2937;
+            font-size: 0.96rem;
+        }
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+        .empty-state {
+            padding: 40px 16px;
+            color: #6b7280;
+            font-size: 1rem;
+            text-align: center;
+        }
+        .badge {
+            display: inline-flex;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .badge-dept {
+            background: #eef2ff;
+            color: #3730a3;
+        }
+        .badge-role {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-weight: 600;
+            color: #ffffff;
+            background: #4f46e5;
+            text-decoration: none;
+        }
+        .action-link.secondary {
+            background: #0f766e;
+        }
+        @media (max-width: 820px) {
+            .card-header {
+                padding: 24px;
+            }
+            .table-wrapper {
+                padding: 20px;
+            }
+            th,
+            td {
+                padding: 14px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="card">
+            <header class="card-header">
+                <h1>All Employees</h1>
+            </header>
+            <div class="table-wrapper">
+                {% if employees %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Department</th>
+                                <th>Role</th>
+                                <th>Salary</th>
+                                <th>Bonus</th>
+                                <th>Phone</th>
+                                <th>Hire Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for employee in employees %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ employee.first_name }}</td>
+                                    <td>{{ employee.last_name }}</td>
+                                    <td><span class="badge badge-dept">{{ employee.department.name }}</span></td>
+                                    <td><span class="badge badge-role">{{ employee.role.name }}</span></td>
+                                    <td>${{ employee.salary }}</td>
+                                    <td>${{ employee.bonus }}</td>
+                                    <td>{{ employee.phone }}</td>
+                                    <td>{{ employee.hire_date }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty-state">No employee records found yet.</div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

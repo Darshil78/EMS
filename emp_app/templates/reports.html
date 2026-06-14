@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #eef2ff;
+            color: #0f172a;
+            min-height: 100vh;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .report-card {
+            width: min(860px, 100%);
+            background: #fff;
+            border-radius: 28px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 24px 80px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+        .report-header {
+            padding: 36px 32px 24px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(99, 102, 241, 0.06));
+        }
+        .report-header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 2.6rem);
+        }
+        .report-header p {
+            margin: 12px 0 0;
+            color: #475569;
+            line-height: 1.75;
+        }
+        .report-body {
+            padding: 28px 32px 36px;
+        }
+        .report-grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        input,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            background: #fafafa;
+            font-size: 0.95rem;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        input:focus,
+        select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+        .field-error input,
+        .field-error select {
+            border-color: #ef4444;
+        }
+        .error-text {
+            color: #b91c1c;
+            font-size: 0.88rem;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 16px 18px;
+            border: none;
+            border-radius: 16px;
+            background: #2563eb;
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 40px rgba(37, 99, 235, 0.25);
+        }
+        .result-card {
+            margin-top: 28px;
+            padding: 22px;
+            border-radius: 20px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+        }
+        .result-card h2 {
+            margin: 0 0 14px;
+            font-size: 1.25rem;
+        }
+        .result-card p {
+            margin: 8px 0;
+            color: #334155;
+        }
+        @media (max-width: 760px) {
+            body { align-items: center; padding: 16px; }
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+            .report-card { border-radius: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="report-card">
+        <header class="report-header">
+            <h1>Work Report Submission</h1>
+            <p>Submit a report request</p>
+        </header>
+        <div class="report-body">
+            <form method="post" action="{% url 'reports' %}" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <div class="report-grid">
+                    <div class="field {% if errors.employee_name %}field-error{% endif %}">
+                        <label for="employee_name">Employee Name</label>
+                        <input id="employee_name" name="employee_name" type="text" value="{{ form_data.employee_name|default:'' }}" placeholder="Type a name or leave blank for all">
+                        {% if errors.employee_name %}<span class="error-text">{{ errors.employee_name }}</span>{% endif %}
+                    </div>
+                    <div class="field {% if errors.department %}field-error{% endif %}">
+                        <label for="department">Department</label>
+                        <select id="department" name="department">
+                            <option value="">All departments</option>
+                            {% for dept in departments %}
+                                <option value="{{ dept.id }}" {% if form_data.department_id == dept.id|stringformat:'s' %}selected{% endif %}>{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.department %}<span class="error-text">{{ errors.department }}</span>{% endif %}
+                    </div>
+                    <div class="field {% if errors.role %}field-error{% endif %}">
+                        <label for="role">Role</label>
+                        <select id="role" name="role">
+                            <option value="">All roles</option>
+                            {% for role in roles %}
+                                <option value="{{ role.id }}" {% if form_data.role_id == role.id|stringformat:'s' %}selected{% endif %}>{{ role.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.role %}<span class="error-text">{{ errors.role }}</span>{% endif %}
+                    </div>
+                    <div class="field {% if errors.duration %}field-error{% endif %}">
+                        <label for="duration">Duration</label>
+                        <select id="duration" name="duration" required>
+                            <option value="weekly" {% if form_data.duration == 'weekly' %}selected{% endif %}>Weekly</option>
+                            <option value="monthly" {% if form_data.duration == 'monthly' %}selected{% endif %}>Monthly</option>
+                            <option value="quarterly" {% if form_data.duration == 'quarterly' %}selected{% endif %}>Quarterly</option>
+                        </select>
+                        {% if errors.duration %}<span class="error-text">{{ errors.duration }}</span>{% endif %}
+                    </div>
+                    <div class="field full-width {% if errors.report_file %}field-error{% endif %}">
+                        <label for="report_file">Upload report file</label>
+                        <input id="report_file" name="report_file" type="file" accept=".docx,.pdf,.ppt" required>
+                        {% if errors.report_file %}<span class="error-text">{{ errors.report_file }}</span>{% endif %}
+                    </div>
+                </div>
+                <div style="margin-top: 22px;">
+                    <button type="submit" class="submit-btn">Submit Report</button>
+                </div>
+            </form>
+
+            {% if report_result %}
+            <div class="result-card">
+                <h2>Report criteria submitted</h2>
+                <p><strong>Employee:</strong> {{ report_result.employee_name }}</p>
+                <p><strong>Department:</strong> {{ report_result.department }}</p>
+                <p><strong>Role:</strong> {{ report_result.role }}</p>
+                <p><strong>Duration:</strong> {{ report_result.duration }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

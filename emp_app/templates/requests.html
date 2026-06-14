@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requests</title>
+    <style>
+        body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f3f4f6; color: #0f172a; }
+        .page { max-width: 1080px; margin: 0 auto; padding: 28px; }
+        .nav { margin-bottom: 20px; }
+        .nav a { text-decoration: none; color: #4338ca; margin-right: 18px; font-weight: 600; }
+        .grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
+        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 22px; padding: 24px; }
+        h1 { margin: 0 0 12px; font-size: 2rem; }
+        p { margin: 0 0 20px; color: #475569; }
+        label { display: block; margin: 14px 0 6px; font-weight: 600; }
+        input, textarea, select { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid #cbd5e1; font-size: 1rem; }
+        textarea { min-height: 120px; resize: vertical; }
+        button { margin-top: 18px; padding: 14px 18px; border: none; border-radius: 14px; background: #4f46e5; color: white; cursor: pointer; font-size: 1rem; }
+        .field-error { color: #b91c1c; margin-top: 6px; font-size: 0.95rem; }
+        .request { margin-bottom: 16px; padding: 16px; border-radius: 18px; background: #f8fafc; border: 1px solid #e2e8f0; }
+        .request strong { display: block; margin-bottom: 6px; }
+        .request small { color: #475569; }
+        @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="nav">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+        <div class="grid">
+            <div class="card">
+                <h1>Active requests</h1>
+                <p>Review open requests and create a new ticket for employee support or process changes.</p>
+                {% for request in open_requests %}
+                <div class="request">
+                    <strong>{{ request.title }}</strong>
+                    <small>Employee: {{ request.employee.first_name }} {{ request.employee.last_name }}</small><br>
+                    <small>Status: {{ request.status }}</small>
+                    <p>{{ request.description|default:'No description provided.' }}</p>
+                </div>
+                {% empty %}
+                <p>No open requests available.</p>
+                {% endfor %}
+                {% if closed_requests %}
+                <h2 style="margin-top: 28px;">Recent closed requests</h2>
+                {% for request in closed_requests %}
+                <div class="request">
+                    <strong>{{ request.title }}</strong>
+                    <small>Employee: {{ request.employee.first_name }} {{ request.employee.last_name }}</small>
+                    <small>Status: {{ request.status }}</small>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+            <div class="card">
+                <h1>Create request</h1>
+                <form method="post" action="{% url 'requests' %}">
+                    {% csrf_token %}
+                    <label for="employee">Employee</label>
+                    <select id="employee" name="employee" required>
+                        <option value="">Select employee</option>
+                        {% for employee in employees %}
+                        <option value="{{ employee.id }}" {% if form_data.employee_id == employee.id|stringformat:'s' %}selected{% endif %}>{{ employee.first_name }} {{ employee.last_name }} – {{ employee.department.name }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.employee %}<div class="field-error">{{ errors.employee }}</div>{% endif %}
+                    <label for="title">Title</label>
+                    <input id="title" name="title" type="text" value="{{ form_data.title|default:'' }}" required>
+                    {% if errors.title %}<div class="field-error">{{ errors.title }}</div>{% endif %}
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description">{{ form_data.description|default:'' }}</textarea>
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="Open" {% if form_data.status == 'Open' %}selected{% endif %}>Open</option>
+                        <option value="Closed" {% if form_data.status == 'Closed' %}selected{% endif %}>Closed</option>
+                    </select>
+                    <button type="submit">Submit request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
